@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Environmental Observation Explorer · S03</title><link rel="stylesheet" href="/ui.css"><script defer src="/ui.js"></script></head>
+<body><a class="skip" href="#comparison-heading">Skip to comparison</a><header><p class="kicker">S03 / DAILY STATION LAB</p><h1>Environmental Observation Explorer</h1>
+<p>Compare environmental observations with their source, units and missingness intact. A station reading is a point observation, not area coverage, a forecast, or emergency guidance.</p></header>
+<main><div class="grid">
+<section class="card"><p class="kicker">01 / SOURCES</p><h2>Current snapshot</h2><dl id="source"></dl>
+<button id="restore" type="button">Restore sealed two-station archive</button>
+<h3>Local NOAA checkpoints</h3><p id="cache-status" aria-live="polite">Checking local source state.</p>
+<dl id="cache-details"></dl>
+<button id="freeze" type="button" disabled>Freeze active NOAA evidence</button>
+<button id="replay-frozen" type="button" disabled>Replay frozen evidence</button>
+<button id="replay-last" type="button" disabled>Replay last successful fetch</button>
+<label>Import authorized local station CSV<input type="file" id="file" accept=".csv,text/csv"></label><button id="import" type="button">Validate and import CSV</button>
+<button id="template" type="button">Download import header</button>
+<details><summary>Refresh an official NOAA archive</summary>
+<p>One HTTPS request to NOAA NCEI for up to four listed NOAA stations. No account, live alert, periodic polling or automatic retry. A failed refresh leaves the selected snapshot unchanged.</p>
+<form id="refresh"><label>NOAA station selection<select id="refresh-stations">
+<option value="both">Atlantic · Central Park + Boston Logan</option><option value="pacific">Pacific · Seattle-Tacoma + Los Angeles International</option><option value="all">Both regions · Four listed stations</option><option value="nyc">Central Park only</option><option value="bos">Boston Logan only</option><option value="sea">Seattle-Tacoma only</option><option value="lax">Los Angeles International only</option></select></label><div class="fields"><label>NOAA start date<input type="date" id="refresh-start" value="2024-01-01" required></label>
+<label>NOAA end date<input type="date" id="refresh-end" value="2024-01-14" required></label></div>
+<button type="submit" id="refresh-btn">Refresh NOAA observations</button></form></details></section>
+<section class="card"><p class="kicker">02 / COMPARISON</p><h2 id="comparison-heading" tabindex="-1">Compare station days</h2>
+<form id="compare">
+<div class="fields"><label>First station<select id="one" required></select></label><label>Second station (optional)<select id="two"></select></label></div>
+<div class="fields"><label>Third station (optional)<select id="three"></select></label>
+<label>Fourth station (optional)<select id="four"></select></label></div>
+<div class="fields"><label>Start date<input type="date" id="start" required></label><label>End date<input type="date" id="end" required></label></div>
+<label>Observation metric<select id="layer"><option value="PRCP">Daily precipitation · mm</option><option value="TMAX">Daily maximum temperature · °C</option><option value="TMIN">Daily minimum temperature · °C</option></select></label>
+<label>Optional geographic context<select id="region"><option value="none">None · observation dots only</option><option value="atlantic">Northeast corridor · illustrative context</option><option value="pacific">Pacific Coast · illustrative context</option></select></label>
+<p>Context boxes are authored, coarse orientation only. They do not identify individual facilities, measure exposure, or define station coverage.</p><p>Use the same metric and declared units; absence and trace are never zero. Source dates are station calendar labels and do not establish perfectly synchronized observation windows.</p>
+<details><summary>Compare against a historical reference window</summary>
+<label><input id="use-reference" type="checkbox"> Include same-station descriptive distribution</label>
+<div class="fields"><label>Historical reference starts<input id="ref-start" type="date"></label>
+<label>Historical reference ends<input id="ref-end" type="date"></label></div>
+<p>Use an earlier, nonoverlapping window with the same weekday counts. For each station, require at least five numeric pairs and 70% support across matched weekday slots. A numeric day without a numeric counterpart is excluded from the distribution. Separate tables distinguish matched days from a held-window check whose thresholds never use target data. Crossings are exploratory deviations, not a climate normal, forecast, or warning.</p></details>
+<button class="primary" type="submit" id="run">Compare dates and stations</button></form>
+<p id="message" role="status" aria-live="polite"></p></section></div>
+<section class="card" id="evidence"><p class="kicker">03 / DAILY EVIDENCE</p><h2>Time series and station locations</h2>
+<p id="summary">No current comparison.</p><p id="calendar-coverage"></p><p id="legends"></p>
+<div class="grid"><div><h3>Daily values across dates</h3><svg id="trend" viewBox="0 0 630 205" role="img" aria-label="Daily observations. Exact readings and states also appear in the table."></svg>
+<p class="sub">Only consecutive numeric days are connected. Trace, missing and withheld observations create gaps, not zeros.</p></div>
+<div><h3>Station positions · north ↑</h3><svg id="location" viewBox="0 0 630 205" role="img" aria-label="Station positions on longitude and latitude axes. Coordinates also appear in the station table."></svg>
+<p id="map-context" class="sub"></p><p class="sub">Angular coordinates, not a basemap or equal-distance measure. Unknown coordinates are not plotted. No area interpolation.</p></div></div>
+<div class="table"><table><caption>Station coordinates</caption><thead><tr><th scope="col">Station</th><th scope="col">Latitude °</th><th scope="col">Longitude °</th><th scope="col">Illustrative context membership</th></tr></thead><tbody id="points"></tbody></table></div>
+<div class="table"><table><caption>Same-day numeric pairs, second minus first</caption>
+<thead><tr><th scope="col">First station</th><th scope="col">Second station</th><th scope="col">Paired dates</th><th scope="col">Mean difference</th></tr></thead><tbody id="pairs"></tbody></table></div>
+<div class="table"><table><caption>Daily observations and conditions</caption><thead><tr><th scope="col">Date</th><th scope="col">Station</th><th scope="col">Value</th><th scope="col">Status</th><th scope="col">Source flags</th></tr></thead><tbody id="table"></tbody></table></div>
+<section id="reference-section" hidden><h3>Historical reference distribution</h3><p id="reference-scope"></p>
+<div class="table"><table><caption>Matched window distribution, by station</caption><thead><tr>
+<th scope="col">Station</th><th scope="col">Reference numeric days</th><th scope="col">Target numeric days</th><th scope="col">Matched numeric pairs</th>
+<th scope="col">Reference Q25 / median / Q75</th><th scope="col">Target median</th><th scope="col">Median difference</th><th scope="col">Matched-day span</th><th scope="col">Matched targets outside span</th></tr></thead>
+<tbody id="reference-data"></tbody></table></div>
+<h4>Held-window check · thresholds fit on reference observations only</h4><p id="holdout-rule"></p>
+<div class="table"><table><caption>Reference-only span vs. a min–max baseline</caption><thead><tr>
+<th scope="col">Station</th><th scope="col">Reference support</th><th scope="col">Target support</th><th scope="col">P10–P90 range</th><th scope="col">Outside P10–P90</th><th scope="col">Outside min–max</th>
+</tr></thead><tbody id="held"></tbody></table></div>
+<details><summary>Target observation ranks and gaps</summary><div class="table"><table><thead><tr>
+<th scope="col">Station</th><th scope="col">Date</th><th scope="col">Value and quality</th>
+<th scope="col">Reference readings below target</th><th scope="col">Reference readings equal to target</th><th scope="col">Position relative to span</th></tr></thead>
+<tbody id="reference-ranks"></tbody></table></div></details></section>
+<button id="json" disabled type="button">Export audit JSON</button> <button id="csv" disabled type="button">Export comparison CSV</button></section>
+<noscript><p>A local browser with JavaScript is required for this workspace. Older archived comparison tools are still available separately.</p></noscript></main></body></html>

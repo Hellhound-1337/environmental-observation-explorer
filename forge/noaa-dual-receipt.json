@@ -1,0 +1,16 @@
+{
+  "scheme": "s03-noaa-snapshot-v1",
+  "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00094728%2CUSW00014739&startDate=2024-01-01&endDate=2024-01-14&dataTypes=TMAX%2CTMIN%2CPRCP&units=metric&includeAttributes=true&includeStationName=true&includeStationLocation=true&format=json",
+  "retrieved_utc": "2026-12-08T21:20:57.626123+00:00",
+  "status": 200,
+  "sha256": "d9e36d07bb1b8d23ba319c8c023b21969d1d9beef3da4f22a2cf8ddb8643234d",
+  "bytes": 7636,
+  "start": "2024-01-01",
+  "end": "2024-01-14",
+  "stations": [
+    "USW00094728",
+    "USW00014739"
+  ],
+  "etag": null,
+  "last_modified": null
+}
