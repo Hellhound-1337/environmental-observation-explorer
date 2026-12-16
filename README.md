@@ -1,40 +1,23 @@
 # Environmental Observation Explorer
 
-I wanted a station comparison that made incomplete observations and quality information visible rather than treating missing weather records as zero.
+On 4 January 2024 the precipitation column reads **0.0 mm** at both Central Park and Boston Logan. Open the flags. Central Park recorded a trace. Boston recorded zero.
 
-## Demonstration
+That one letter changes which days belong in a comparison. I kept the measurement flag beside the reading so you can follow a daily value into the final average.
 
-Requires Python 3.10 or later and a local browser. No accounts, services, or
-third-party packages are required.
+## Rebuild the two-station comparison
+
+From the repository root with Python 3.10 or newer, run the following command.
 
     python3 -B forge/app.py --offline --port 0
 
-Open the printed loopback URL. Open the January archive and review the two official U.S. station examples and their coverage. Use the comparison controls to inspect the observations; this offline demonstration does not request fresh data, infer emergency risk, or guarantee coverage.
+Open the printed local address. Choose Central Park first and Boston Logan second. Compare precipitation from 1 through 14 January 2024. Inspect 4 January and 14 January, then export the paired readings. Press Ctrl+C to stop.
 
-Stop the local server with Ctrl+C.
+Both stations reported traces on 14 January. Excluding the two dates with at least one trace leaves **12 numeric pairs**. Central Park totals 89.4 mm on those dates and Boston Logan totals 125.7 mm. The difference of 36.3 mm divided by 12 gives **3.025 mm more per paired day at Boston Logan**.
 
-## Measure only the station-days that can support a comparison
+Those totals describe the paired dates only. A trace indicates precipitation below the reporting threshold. A missing record leaves the amount unknown. Treating either as a measured zero changes the question. Two stations over a fortnight cannot establish a regional climate pattern.
 
-**Data flow.** NOAA station record → normalize date, station identity and units while retaining measurement/quality flag → separate trace, numerical zero and missing events → join eligible station-days → export the rows used. For a separate threshold study, fit a reference distribution on earlier readings before testing later ones.
+## Check the records
 
-**Decision and evidence.** The January 1–14, 2024 example compares 12 numeric paired observations and gives Boston Logan minus Central Park of 3.025 mm for that comparison. Substituting zero for a trace or unobserved row would change both the measurement and the denominator. A separate Seattle example found 2 of 11 later readings outside the earlier P10–P90 range, versus 1 of 11 outside the earlier min–max. This tests threshold choice on a short chronology; it is not a climate normal.
+    python3 -B -m unittest discover -s forge
 
-**Sources, limits and next test.** Sources: official NOAA station archive and the retained receipt. A stronger follow-up would compare alternate station-pair eligibility and a longer independently selected period without using interpolated weather as measured truth.
-
-**Reproduce the screened snapshot.** Run `python3 -B forge/app.py --offline --port 0`; open the printed loopback URL, choose Central Park/Boston Logan and precipitation for January 1–14, 2024. Inspect the trace labels and export paired values; stop with Ctrl+C. The bundle does not need a fresh fetch, paid service, or login.
-
-## Checkout map
-
-- [forge/app.py](forge/app.py)
-
-## Visual evidence
-
-No screenshot is bundled with this review snapshot. The professional case study retains the existing labeled visual evidence.
-
-[Professional case study](https://app.notion.com/p/43298b9d180981fea5bec0a93358a567)
-
-## Sources and redistribution
-
-Private review snapshot; no public distribution license is granted here.
-
-Included references: [DATA-NOTICE.md](DATA-NOTICE.md).
+The [NOAA receipt](forge/noaa-dual-receipt.json) identifies the stations, query and checksum. Compare the PRCP and PRCP_ATTRIBUTES fields in the [daily records](forge/noaa-dual.json). See [data attribution](DATA-NOTICE.md). No public redistribution licence for the software is granted here.
